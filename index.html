@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Multilingual Voice Recognition</title>
+  <meta charset="UTF-8">
+  <style>
+    .listening {
+      background-color: #ff4444;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+    }
+    #output {
+      margin-top: 20px;
+      padding: 10px;
+      min-height: 50px;
+      border: 1px solid #ccc;
+      font-family: 'Arial Unicode MS', Arial, sans-serif;
+    }
+    .language-select {
+      margin: 20px 0;
+    }
+    select {
+      padding: 5px;
+      font-size: 16px;
+      width: 200px;
+    }
+    #speakButton {
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="language-select">
+    <select id="languageSelect" onchange="updateLanguage()">
+      <option value="en-US">English (US)</option>
+      <option value="hi-IN">Hindi (भारत)</option>
+      <option value="ja-JP">Japanese (日本語)</option>
+      <option value="fr-FR">French (Français)</option>
+      <option value="zh-CN">Chinese (中文)</option>
+      <option value="es-ES">Spanish (Español)</option>
+      <option value="de-DE">German (Deutsch)</option>
+      <option value="ko-KR">Korean (한국어)</option>
+      <option value="ar-SA">Arabic (العربية)</option>
+      <option value="ru-RU">Russian (Русский)</option>
+    </select>
+  </div>
+  <button onclick="toggleRecognition()" id="speakButton">🎤 Start Speaking</button>
+  <p id="output"></p>
+
+  <script>
+    let recognition = null;
+    let isListening = false;
+    let currentLanguage = 'en-US';
+
+    function updateLanguage() {
+      currentLanguage = document.getElementById('languageSelect').value;
+      if (isListening) {
+        stopRecognition();
+        startRecognition();
+      }
+    }
+
+    function toggleRecognition() {
+      if (!isListening) {
+        startRecognition();
+      } else {
+        stopRecognition();
+      }
+    }
+
+    function startRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SpeechRecognition();
+      recognition.lang = currentLanguage;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onresult = function(event) {
+        let finalTranscript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          finalTranscript += event.results[i][0].transcript + ' ';
+        }
+        document.getElementById("output").innerText = finalTranscript;
+      };
+
+      recognition.onstart = function() {
+        isListening = true;
+        document.getElementById("speakButton").classList.add("listening");
+        document.getElementById("speakButton").innerText = "🎤 Stop Speaking";
+      };
+
+      recognition.onerror = function(event) {
+        console.error('Speech recognition error:', event.error);
+        if (event.error === 'no-speech' || event.error === 'audio-capture') {
+          stopRecognition();
+        }
+      };
+
+      recognition.onend = function() {
+        if (isListening) {
+          recognition.start();
+        }
+      };
+
+      recognition.start();
+    }
+
+    function stopRecognition() {
+      if (recognition) {
+        recognition.stop();
+        isListening = false;
+        document.getElementById("speakButton").classList.remove("listening");
+        document.getElementById("speakButton").innerText = "🎤 Start Speaking";
+      }
+    }
+  </script>
+</body>
+</html>
